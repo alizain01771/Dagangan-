@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Catatan Dagangan</title>
+<meta name="claude:search" content="Aplikasi pencatat dagangan dengan tiga tab: sate, soto, dan nasi uduk. Tiap tab punya form tanggal, jumlah porsi, dan total pendapatan, lalu grafik garis, persentase naik atau turun per minggu, dan saran. Tampilan hangat bernuansa warung makan.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--tx:#3a2418;--mut:#7a6355;--card:rgba(255,255,255,.88);--line:#ecd9c6;--inp:#fffaf3;--ok:#2b8a3e;--bad:#c2255c;--ac:#e8590c;--ac2:#ffa94d;
+--bg1:#fff1dc;--bg2:#ffd9b0;--bg3:#ffc2a0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx:#fbeee0;--mut:#c9b2a0;--card:rgba(48,30,20,.88);--line:#5a3d2c;--inp:#2a1a11;--ok:#69db7c;--bad:#ff8fb1;--bg1:#2a1810;--bg2:#3a2014;--bg3:#4a2616}}
+:root[data-theme="dark"]{--tx:#fbeee0;--mut:#c9b2a0;--card:rgba(48,30,20,.88);--line:#5a3d2c;--inp:#2a1a11;--ok:#69db7c;--bad:#ff8fb1;--bg1:#2a1810;--bg2:#3a2014;--bg3:#4a2616}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+background:radial-gradient(circle at 15% 8%,var(--bg3),transparent 45%),radial-gradient(circle at 90% 30%,var(--bg2),transparent 50%),linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed;position:relative;overflow-x:hidden}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deco span{position:absolute;font-size:64px;opacity:.13;transform:rotate(var(--r))}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:14px 14px 40px}
+.hero{text-align:center;padding:10px 0 4px}
+.hero .em{font-size:34px;letter-spacing:6px}
+h1{font-size:26px;margin:2px 0;font-family:Georgia,"Times New Roman",serif}
+.sub{color:var(--mut);font-size:15px;margin:0 0 12px}
+.nav{display:flex;gap:8px;margin-bottom:12px}
+.nav button{flex:1;border:2px solid transparent;border-radius:16px;padding:10px 4px;background:var(--card);color:var(--tx);font:inherit;font-weight:700;font-size:15px;line-height:1.2;box-shadow:0 2px 8px rgba(120,60,20,.12)}
+.nav button .e{display:block;font-size:26px}
+.nav button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;transform:translateY(-2px);box-shadow:0 6px 16px rgba(120,60,20,.28)}
+.card{background:var(--card);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(120,60,20,.10)}
+h2{font-size:19px;margin:0 0 10px;color:var(--ac)}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--inp);color:var(--tx)}
+.hari{color:var(--mut);font-size:14px;margin-top:3px}
+.save{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;width:100%;margin-top:14px}
+.msg{min-height:1.4em;margin-top:8px;font-size:15px;color:var(--ok)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;font-size:15px;background:var(--inp);color:var(--tx)}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.wk{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.up{color:var(--ok);font-weight:700}.dn{color:var(--bad);font-weight:700}
+.big{font-size:19px;font-weight:700;margin:0 0 4px}
+.tip{padding:10px 12px;border-left:4px solid var(--ac);background:var(--inp);border-radius:8px;margin:8px 0}
+.row{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:6px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.row.h{border:0;color:var(--mut);font-size:13px;font-weight:700}
+.chartbox{overflow-x:auto}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="deco"><span style="top:6%;left:-10px;--r:-15deg">🍢</span><span style="top:26%;right:-12px;--r:12deg">🍲</span><span style="top:52%;left:-14px;--r:10deg">🍚</span><span style="top:74%;right:-8px;--r:-12deg">🍢</span><span style="top:92%;left:20%;--r:8deg">🍲</span></div>
+<main>
+<div class="hero"><div class="em">🍢 🍲 🍚</div><h1>Catatan Dagangan</h1><p class="sub">Pilih dagangan, isi data hari ini, lalu lihat grafiknya.</p></div>
+<div class="nav" id="nav"></div>
+
+<section class="card">
+<h2 id="hform"></h2>
+<label for="tgl">Tanggal</label>
+<input id="tgl" type="date">
+<div class="hari" id="hari"></div>
+<label for="por">Jumlah porsi</label>
+<input id="por" type="number" inputmode="numeric" min="0" placeholder="contoh: 40">
+<label for="amt">Total pendapatan (Rp)</label>
+<input id="amt" type="number" inputmode="numeric" min="0" placeholder="contoh: 350000">
+<button class="save" id="simpan">Simpan</button>
+<div class="msg" id="msg"></div>
+<small>Kalau tanggalnya sudah pernah diisi, angka lama terbuka dan bisa diperbaiki. Hari libur isi 0.</small>
+</section>
+
+<section class="card">
+<h2>Grafik</h2>
+<div class="tabs" id="tabs"></div>
+<div class="chartbox"><svg id="chart" viewBox="0 0 340 190" width="100%" role="img" aria-label="Grafik 28 hari terakhir"></svg></div>
+<small>Garis naik = naik. Garis turun = turun. Menampilkan 28 hari terakhir.</small>
+</section>
+
+<section class="card">
+<h2>Keterangan per minggu</h2>
+<div id="ringkas"></div>
+<div id="minggu"></div>
+</section>
+
+<section class="card">
+<h2>Saran</h2>
+<div id="saran"></div>
+<small>Saran ini hanya hitungan dari angka yang kamu catat, bukan kepastian. Kamu yang paling tahu keadaan di lapangan.</small>
+</section>
+
+<section class="card">
+<h2>Catatan terakhir</h2>
+<div id="riwayat"></div>
+<small id="status"></small>
+</section>
+</main>
+
+<script>
+const P=[{k:'sate',n:'Sate',e:'🍢',c:'#e8590c',c2:'#ffa94d'},{k:'soto',n:'Soto',e:'🍲',c:'#d19a00',c2:'#ffd43b'},{k:'uduk',n:'Nasi uduk',e:'🍚',c:'#2b8a3e',c2:'#8ce99a'}];
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const HR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const $=id=>document.getElementById(id);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const dt=s=>new Date(s+'T00:00:00');
+const lbl=s=>{const d=dt(s);return d.getDate()+' '+BLN[d.getMonth()]};
+const full=s=>{const d=dt(s);return HR[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear()};
+const LS='dagangan-v1';
+let E={},col=null,cur='sate',met='amt';
+const PP=()=>P.find(p=>p.k===cur);
+
+try{E=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){E={}}
+function persist(){try{localStorage.setItem(LS,JSON.stringify(E))}catch(e){}}
+
+function dayRange(n,off){const o=[],t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()-off);for(let i=n-1;i>=0;i--){const d=new Date(t);d.setDate(t.getDate()-i);o.push(iso(d))}return o}
+function val(d,k,m){const e=E[d+'_'+k];return e?(+e[m]||0):0}
+function tot(days,k,m){return days.reduce((s,d)=>s+val(d,k,m),0)}
+function pct(c,p){return p>0?(c-p)/p*100:null}
+function pf(v){return v.toFixed(1).replace('.',',')+'%'}
+function weeks(){return [0,1,2,3].map(i=>{const d=dayRange(7,i*7);return{days:d,from:d[0],to:d[6]}})}
+function theme(){const p=PP(),r=document.documentElement.style;r.setProperty('--ac',p.c);r.setProperty('--ac2',p.c2)}
+
+function renderNav(){
+  $('nav').innerHTML=P.map(p=>`<button data-k="${p.k}" class="${cur===p.k?'on':''}" style="${cur===p.k?`background:linear-gradient(135deg,${p.c},${p.c2})`:''}"><span class="e">${p.e}</span>${p.n}</button>`).join('');
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;$('msg').textContent='';renderAll();fill()});
+}
+
+function renderChart(){
+  const p=PP(),days=dayRange(28,0),W=340,H=190,L=44,R=10,T=10,B=26;
+  const v=days.map(d=>val(d,cur,met)),max=Math.max(1,...v);
+  const x=i=>L+(W-L-R)*i/27,y=a=>T+(H-T-B)*(1-a/max);
+  let g='';
+  for(let i=0;i<=3;i++){const a=max*i/3,yy=y(a);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-4}" y="${yy+4}" text-anchor="end" font-size="10" fill="var(--mut)">${met==='amt'&&a>=1000?Math.round(a/1000)+'rb':Math.round(a)}</text>`}
+  [0,13,27].forEach(i=>{g+=`<text x="${x(i)}" y="${H-8}" text-anchor="${i===0?'start':i===27?'end':'middle'}" font-size="10" fill="var(--mut)">${lbl(days[i])}</text>`});
+  g+=`<polyline points="${v.map((a,i)=>x(i)+','+y(a)).join(' ')}" fill="none" stroke="${p.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  v.forEach((a,i)=>{if(a>0)g+=`<circle cx="${x(i)}" cy="${y(a)}" r="2.5" fill="${p.c}"/>`});
+  $('chart').innerHTML=g;
+  $('tabs').innerHTML=[['amt','Pendapatan'],['por','Porsi']].map(([k,n])=>`<button data-k="${k}" class="${met===k?'on':''}">${n}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{met=b.dataset.k;renderChart()});
+}
+
+function arrow(p){return p===null?'<small>belum ada pembanding</small>':Math.abs(p)<3?'<span>stabil ('+(p>=0?'+':'-')+pf(Math.abs(p))+')</span>':p>0?'<span class="up">▲ naik '+pf(p)+'</span>':'<span class="dn">▼ turun '+pf(-p)+'</span>'}
+
+function renderReport(){
+  const p=PP(),W=weeks(),t=W.map(w=>tot(w.days,cur,'amt')),q=W.map(w=>tot(w.days,cur,'por'));
+  const p0=pct(t[0],t[1]);
+  let h=`<p class="big">7 hari terakhir: ${rp(t[0])}</p><p style="margin:0 0 6px"><small>${q[0]} porsi terjual</small></p>`;
+  if(t[1]>0&&p0!==null){h+=`<p>Dibanding 7 hari sebelumnya (${rp(t[1])}): ${arrow(p0)}</p><p>${Math.abs(p0)<3?'Penghasilan '+p.n+' cenderung sama.':p0>0?'Berarti penjualan '+p.n+' sedang naik.':'Berarti penjualan '+p.n+' sedang turun.'}</p>`}
+  else h+='<p><small>Data 7 hari sebelumnya belum cukup untuk dibandingkan. Terus isi tiap hari ya.</small></p>';
+  $('ringkas').innerHTML=h;
+  let m='';
+  for(let i=3;i>=0;i--){const w=W[i];m+=`<div class="wk"><div>${lbl(w.from)} – ${lbl(w.to)}<br><small>${rp(t[i])} · ${q[i]} porsi</small></div><div style="text-align:right">${i<3?arrow(pct(t[i],t[i+1])):'<small>minggu paling awal</small>'}</div></div>`}
+  $('minggu').innerHTML=m;
+  let s='';
+  if(!t.some(v=>v>0))s='<p><small>Belum ada data '+p.n+'. Isi dulu, nanti saran muncul di sini.</small></p>';
+  else{
+    const a=t[0],b=t[1],c=t[2],d1=pct(a,b),d2=pct(b,c);let x;
+    if(d1===null)x='belum ada pembanding minggu lalu.';
+    else if(d1<=-3&&d2!==null&&d2<=-3)x=`turun ${pf(-d1)} dan sudah turun 2 minggu berturut-turut. Coba kurangi jumlah yang disiapkan supaya tidak banyak sisa, dan cek apakah ada hari tertentu yang sepi.`;
+    else if(d1>=3&&d2!==null&&d2>=3)x=`naik ${pf(d1)} dan sudah naik 2 minggu berturut-turut. Pertahankan, dan kalau sering habis sebelum waktunya boleh tambah sedikit.`;
+    else if(d1<=-3)x=`turun ${pf(-d1)} minggu ini. Pantau dulu satu minggu lagi sebelum mengubah apa-apa.`;
+    else if(d1>=3)x=`naik ${pf(d1)} minggu ini. Bagus, pertahankan cara jualannya.`;
+    else x='cenderung stabil. Tidak perlu ada perubahan.';
+    s=`<div class="tip"><b>${p.n}:</b> ${x}</div>`;
+    const dq=pct(q[0],q[1]);
+    if(d1!==null&&dq!==null&&dq>=3&&d1<=-3)s+=`<div class="tip">Porsi terjual naik tapi pendapatan turun. Coba cek harga atau apakah ada potongan harga.</div>`;
+    if(d1!==null&&dq!==null&&dq<=-3&&d1>=3)s+=`<div class="tip">Porsi terjual turun tapi pendapatan naik. Kemungkinan harga rata-rata per porsi lebih tinggi.</div>`;
+    const z=W[0].days.filter(d=>!E[d+'_'+cur]).length;
+    if(z>=3)s+=`<div class="tip">Ada ${z} hari dalam 7 hari terakhir yang belum diisi. Kalau lupa mencatat, isi dulu supaya hitungannya akurat.</div>`;
+  }
+  $('saran').innerHTML=s;
+}
+
+function renderRecent(){
+  const ds=Object.values(E).filter(e=>e.k===cur).map(e=>e.date).sort().reverse().slice(0,7);
+  $('riwayat').innerHTML=ds.length?'<div class="row h"><span>Tanggal</span><span>Porsi</span><span>Pendapatan</span></div>'+ds.map(d=>`<div class="row"><span>${HR[dt(d).getDay()].slice(0,3)}, ${lbl(d)}</span><span>${E[d+'_'+cur].por??'-'}</span><span>${rp(val(d,cur,'amt'))}</span></div>`).join(''):'<small>Belum ada catatan.</small>';
+}
+
+function renderAll(){theme();renderNav();$('hform').textContent=PP().e+' Catat '+PP().n;renderChart();renderReport();renderRecent()}
+
+function fill(){
+  const d=$('tgl').value,e=E[d+'_'+cur];
+  $('por').value=e&&e.por!=null?e.por:'';$('amt').value=e?e.amt:'';
+  $('hari').textContent=d?full(d):'';
+}
+$('tgl').value=iso(new Date());
+$('tgl').onchange=fill;
+
+$('simpan').onclick=()=>{
+  const d=$('tgl').value,pv=$('por').value,av=$('amt').value,m=$('msg');
+  if(!d){m.style.color='var(--bad)';m.textContent='Pilih tanggal dulu.';return}
+  if(av===''||isNaN(+av)||+av<0){m.style.color='var(--bad)';m.textContent='Isi total pendapatan dulu.';return}
+  const key=d+'_'+cur,rec={date:d,k:cur,amt:Math.round(+av),por:pv===''||isNaN(+pv)||+pv<0?null:Math.round(+pv)};
+  E[key]=rec;persist();
+  if(col)col.doc(key).set(rec).catch(()=>{$('status').textContent='Gagal menyimpan ke akun. Data tetap tersimpan di HP ini.'});
+  m.style.color='var(--ok)';m.textContent='Tersimpan: '+PP().n+', '+full(d)+'.';
+  renderAll();
+};
+
+$('status').textContent='Data tersimpan di HP ini.';
+renderAll();fill();
+
+(async()=>{
+  try{
+    if(!(window.claude&&claude.use))return;
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const c=db.collection('data/users/'+id);
+    let first=true;
+    c.onSnapshot(snap=>{
+      if(snap.metadata.fromCache&&snap.empty)return;
+      const remote={};
+      snap.docs.forEach(d=>{const v=d.data();if(v&&v.date)remote[d.id]=v});
+      if(first){first=false;Object.keys(E).forEach(k=>{if(!remote[k])c.doc(k).set(E[k]).catch(()=>{})});col=c}
+      E=Object.assign({},E,remote);persist();
+      $('status').textContent='Data tersimpan aman di akunmu dan juga di HP ini.';
+      renderAll();fill();
+    },()=>{});
+    col=c;
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
